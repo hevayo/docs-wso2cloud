@@ -1,0 +1,8 @@
+# Cloud Console: cloud.
+# Written by tools/rebuild/edition-folders.mjs (Edition layout: folders).
+schemaVersion: 1
+docSpace: cloud-console
+id: cloud
+name: Cloud Console
+variables:
+  productName: WSO2 Cloud

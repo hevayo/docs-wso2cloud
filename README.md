@@ -1,72 +1,61 @@
-# WSO2 Cloud Docs
+# docs-wso2cloud
 
-Documentation site for WSO2 Cloud, built with [Docusaurus](https://docusaurus.io/).
+The Cloud Console documentation for Choreo Labs Docs, published at https://choreolabs.com/documentation.
 
-## Prerequisites
+## Write on `docs-v2`
 
-Node.js 20 or above.
+Write on `docs-v2`, and open your pull requests to it. That is the content Choreo Labs Docs is built from.
 
-## Install
+The legacy branches keep the old site until it goes offline. Nothing converts them any more: a change made on a legacy branch after its cutover tag does not reach Choreo Labs Docs. Make that change on `docs-v2` too.
 
-```bash
-npm install
-```
+| Legacy branch | Converted up to the tag |
+|---|---|
+| `main` | `docs-v2-cutover/main` |
 
-## Local development
-
-```bash
-npm start
-```
-
-Starts a dev server on <http://localhost:3000> with live reload.
-
-> Static assets in `static/` are copied at startup. Restart the server after
-> changing them.
-
-## Build
+To list the changes made on a legacy branch after its cutover tag:
 
 ```bash
-npm run build
-npm run serve
-```
-
-`npm run build` writes a static site to `build/`. Use `npm run serve` to preview
-it.
-
-## Type checking
-
-```bash
-npm run typecheck
+git fetch origin --tags
+git log --oneline docs-v2-cutover/main..origin/main
 ```
 
 ## Layout
 
-The site uses the standard Docusaurus classic theme: navbar, docs sidebar and
-footer. The home page redirects to `docs/intro`. Pages live in `docs/`, and the
-sidebar is generated from that folder.
+| Branch | Doc space folder | Edition folders |
+|---|---|---|
+| `docs-v2` | `cloud-console/` | `cloud/` (Cloud Console) |
 
-Search uses
-[`@easyops-cn/docusaurus-search-local`](https://github.com/easyops-cn/docusaurus-search-local).
-The index is built at `npm run build` time, so search returns no results under
-`npm start`. Use `npm run build && npm run serve` to test it.
+Each Doc space folder holds:
 
-## Build and run the container
+- `docspace.yaml`, the Doc space manifest: its Editions, their order and its menus.
+- One Edition folder per Edition, each with:
+  - `edition.yaml`: which Edition the folder is (Doc space, id, name, variables). The tools read this file, not the folder's name or the branch's name.
+  - `docs/`: the pages. The folders are the menu.
+  - `assets/`: images and downloads.
+  - `redirects.yaml`: pages that moved.
 
-WSO2 Cloud CI builds the image from the `Dockerfile` (see
-`.cicd/wso2cloud-docs.yaml`) and deploys it as the `wso2cloud-docs` component.
-To build and run it locally:
+A `next/` folder is the next version, not published yet.
+
+## Preview your change
+
+You need Node.js 22 or later. No login is needed: the tools are the public npm package `@choreolabs/docs`.
 
 ```bash
-docker build -t wso2cloud-docs .
-docker run --rm -p 8080:8080 wso2cloud-docs
+npx @choreolabs/docs preview <doc space>/<edition folder>
 ```
 
-The site is served at <http://localhost:8080/>. The image runs nginx as the
-non-root user `choreouser` (UID 10001) on port 8080, using `nginx.conf` from this
-repo. The same image is promoted from dev to stage to prod, so keep
-environment-specific settings out of the build. The only exception is `url` in
-`docusaurus.config.ts`, which must be the production docs host.
+For example, `npx @choreolabs/docs preview cloud-console/cloud`. It serves the Edition at http://localhost:3000, in the menus of the published site, and reloads when you save.
 
-## License
+## Check your change
 
-Apache License 2.0. See [LICENSE](LICENSE).
+```bash
+npx @choreolabs/docs check <doc space>/<edition folder> --base origin/docs-v2
+```
+
+It runs the checks a pull request runs. The last line says `Result: pass` or `Result: fail`. Pull requests have no automatic checks yet; they come with the next Platform release.
+
+## Help
+
+`npx @choreolabs/docs help` lists the tasks and the commands; `npx @choreolabs/docs help write-a-page` is the place to start. Agents: see `AGENTS.md`.
+
+Licensed under the Apache License 2.0 (`LICENSE`).
